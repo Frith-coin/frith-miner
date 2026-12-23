@@ -13,7 +13,7 @@ Make a wallet with `frith-wallet` first. The miner pays into it. Then choose one
     frith-miner --node       mine alone, with frith-node running
 
 ```
-Frith miner 0.1.1
+Frith miner 0.1.2
 RandomX  1 processor thread
 Argon2id 1 processor thread
 Found block 5 with Argon2id
