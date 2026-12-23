@@ -1,19 +1,41 @@
 # frith-miner
 
-Mines Frith with your processor and graphics cards. Not independently audited.
+Earns Frith with your processor and graphics cards. Not independently audited.
 
-## Run
+## Start
 
-Make a wallet with `frith-wallet` first. Then either
+Make a wallet with `frith-wallet` first. The miner pays into it. Then choose one:
 
     frith-miner -o POOL      mine for a pool
     frith-miner --node       mine alone, with frith-node running
 
-`POOL` looks like `ID@HOST:PORT`. A shared pool pays for work done. A solo pool pays the whole
-block, less its fee, to whoever finds it. Pools see which wallet they pay, not your internet
-address.
+```
+Frith miner 0.1.0
+RandomX  1 processor thread
+Argon2id 1 processor thread
+Found block 5 with Argon2id
+Found block 6 with Argon2id
+Found block 7 with RandomX
+```
 
-**It uses the whole computer unless you limit it:**
+While it runs, type `h` for speed, `p` to pause, `r` to resume, `t` for temperature or `q` to
+quit, then Enter.
+
+## Which way to mine
+
+| | You are paid | Good for |
+|---|---|---|
+| Shared pool | often, a little each time | most people |
+| Solo pool | a whole block, less the pool's fee, when you find one | luck without running a node |
+| Your own node | a whole block when you find one, no pool fee | people who run a node |
+
+`POOL` looks like `ID@HOST:PORT`. The miner checks the pool's fee and payouts before it works on a
+block, and stops if the pool changes who gets paid. Pools see which wallet they pay, not your
+internet address.
+
+## Use less of the computer
+
+**It uses the whole computer unless you limit it.** Keep an eye on the heat, above all on a laptop.
 
     -t 4               use 4 processor threads (0 for none)
     --no-gpu           don't use graphics cards
@@ -22,15 +44,12 @@ address.
     --intensity 50     mine half of the time
     --max-temp 85      slow down above 85 °C (Linux)
 
-Other options:
+## Other options
 
     -d DIR             pay the wallet in DIR
     --node-dir DIR     use the node started with --datadir DIR
     --max-fee 3        highest pool fee to accept, in percent
     --accept-terms     accept changed pool terms
-
-While it runs, type `h` for speed, `p` to pause, `r` to resume, `t` for temperature or `q` to
-quit, then Enter.
 
 Graphics card mining needs about 2.5 GB of card memory. It has been tested on one NVIDIA card,
 not on AMD.
