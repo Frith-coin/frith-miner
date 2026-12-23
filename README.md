@@ -73,6 +73,11 @@ The miner reaches its pool through Tor, with a second encryption inside that is 
 computers. If Tor can't be reached within a minute, it uses the bridges in `bridges.txt`. Add your own
 there, one per line. Set `FRITH_TOR` to `bridges` to use nothing else.
 
+## Update
+
+Stop the miner, copy the files of the new download over the old ones and start it as before. Your wallet
+stays as it is. If you added lines to `bridges.txt`, keep your copy.
+
 ## Other options
 
     -d DIR             pay the wallet in DIR
