@@ -57,6 +57,13 @@ internet address.
 Graphics card mining needs about 2.5 GB of card memory. It has been tested on one NVIDIA card,
 not on AMD.
 
+## Report a problem
+
+Open an [issue](https://github.com/Frith-coin/frith-miner/issues). Say what you did, what happened and
+which system you use. Never post your secret words, your password, `wallet.key` or a `.seed`
+file. Report security problems privately, on the
+[Security](https://github.com/Frith-coin/frith-miner/security) tab.
+
 ## Build
 
 ```sh
