@@ -4,6 +4,9 @@ Earns Frith with your processor and graphics cards. Not independently audited.
 
 ## Start
 
+Download it from [Releases](https://github.com/Frith-coin/frith-miner/releases), unpack it and keep the
+files together.
+
 Make a wallet with `frith-wallet` first. The miner pays into it. Then choose one:
 
     frith-miner -o POOL      mine for a pool
