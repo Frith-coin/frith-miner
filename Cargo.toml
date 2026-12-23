@@ -8,8 +8,8 @@ publish = false
 description = "Miner for Frith"
 
 [dependencies]
-frith-gpu = { git = "https://github.com/Frith-coin/frith-node", rev = "ee323bc2ea00c5d248e7dff8fec95a8a6690429c" }
-frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "ee323bc2ea00c5d248e7dff8fec95a8a6690429c" }
+frith-gpu = { git = "https://github.com/Frith-coin/frith-node", rev = "22a82d3ec57f54d7c2364cca252463a435709ae7" }
+frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "22a82d3ec57f54d7c2364cca252463a435709ae7" }
 tokio = { version = "1.55", features = ["macros", "rt-multi-thread"] }
 
 [profile.release]
