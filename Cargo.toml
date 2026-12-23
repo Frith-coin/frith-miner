@@ -1,6 +1,6 @@
 [package]
 name = "frith-miner"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.93"
 license = "MIT"
@@ -8,9 +8,9 @@ publish = false
 description = "Miner for Frith"
 
 [dependencies]
-frith-gpu = { git = "https://github.com/Frith-coin/frith-node", rev = "c76fd156d8a0bf4ae5862d2d324dabb1fe0ae9a2" }
-frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "c76fd156d8a0bf4ae5862d2d324dabb1fe0ae9a2" }
-tokio = { version = "1.54", features = ["macros", "rt-multi-thread"] }
+frith-gpu = { git = "https://github.com/Frith-coin/frith-node", rev = "ee323bc2ea00c5d248e7dff8fec95a8a6690429c" }
+frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "ee323bc2ea00c5d248e7dff8fec95a8a6690429c" }
+tokio = { version = "1.55", features = ["macros", "rt-multi-thread"] }
 
 [profile.release]
 overflow-checks = true

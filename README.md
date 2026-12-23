@@ -13,7 +13,7 @@ Make a wallet with `frith-wallet` first. The miner pays into it. Then choose one
     frith-miner --node       mine alone, with frith-node running
 
 ```
-Frith miner 0.1.0
+Frith miner 0.1.1
 RandomX  1 processor thread
 Argon2id 1 processor thread
 Found block 5 with Argon2id
@@ -32,9 +32,26 @@ quit, then Enter.
 | Solo pool | a whole block, less the pool's fee, when you find one | luck without running a node |
 | Your own node | a whole block when you find one, no pool fee | people who run a node |
 
-`POOL` looks like `ID@HOST:PORT`. The miner checks the pool's fee and payouts before it works on a
+`POOL` looks like `ID@HOST:PORT`. `frith-sdk pools` lists the public ones. The miner checks the pool's fee and payouts before it works on a
 block, and stops if the pool changes who gets paid. Pools see which wallet they pay, not your
 internet address.
+
+## What you mine with
+
+| | Runs on | Memory |
+|---|---|---|
+| RandomX | processor | 2.3 GB, shared by all threads |
+| Argon2id | processor | 64 MB for each thread |
+| Autolykos v2 | graphics card | about 2.5 GB on the card |
+
+All three build the same chain, and each has its own difficulty. The miner uses every one your
+computer can run. Graphics card mining has been tested on one NVIDIA card, not on AMD.
+
+## Your rewards
+
+They go straight into the wallet you chose. A mined reward can be spent after 100 blocks. After a
+while you have many small amounts, and one payment can spend two. The wallet joins them when you
+make a larger payment.
 
 ## Use less of the computer
 
@@ -53,9 +70,6 @@ internet address.
     --node-dir DIR     use the node started with --datadir DIR
     --max-fee 3        highest pool fee to accept, in percent
     --accept-terms     accept changed pool terms
-
-Graphics card mining needs about 2.5 GB of card memory. It has been tested on one NVIDIA card,
-not on AMD.
 
 ## Report a problem
 
