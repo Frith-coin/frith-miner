@@ -32,9 +32,12 @@ quit, then Enter.
 | Solo pool | a whole block, less the pool's fee, when you find one | luck without running a node |
 | Your own node | a whole block when you find one, no pool fee | people who run a node |
 
-`POOL` looks like `ID@HOST:PORT`. `frith-sdk pools` lists the public ones. The miner checks the pool's fee and payouts before it works on a
-block, and stops if the pool changes who gets paid. Pools see which wallet they pay, not your
+`POOL` looks like `ID@HOST:PORT`. `frith-sdk pools` lists the public ones. The miner checks the pool's
+fee and payouts before it works on a block, and stops if the pool changes who gets paid. Pools see which wallet they pay, not your
 internet address.
+
+Anyone can give a pool any name, so go by its ID and take it from a source you trust. Nobody else can
+answer under a pool's ID.
 
 ## What you mine with
 
@@ -63,6 +66,12 @@ make a larger payment.
     -a 0               only RandomX (1 Argon2id, 2 Autolykos)
     --intensity 50     mine half of the time
     --max-temp 85      slow down above 85 °C (Linux)
+
+## Connection
+
+The miner reaches its pool through Tor, with a second encryption inside that is made to withstand quantum
+computers. If Tor can't be reached within a minute, it uses the bridges in `bridges.txt`. Add your own
+there, one per line. Set `FRITH_TOR` to `bridges` to use nothing else.
 
 ## Other options
 
