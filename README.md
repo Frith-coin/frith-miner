@@ -7,13 +7,17 @@ Earns Frith with your processor and graphics cards. Not independently audited.
 Download it from [Releases](https://github.com/Frith-coin/frith-miner/releases), unpack it and keep the
 files together.
 
-Make a wallet with `frith-wallet` first. The miner pays into it. Then choose one:
+Make a wallet with `frith-wallet` first and copy its address. Then choose one:
 
-    frith-miner -o POOL      mine for a pool
-    frith-miner --node       mine alone, with frith-node running
+    frith-miner -o POOL -w ADDRESS      mine for a pool
+    frith-miner --node -w ADDRESS       mine alone, with frith-node running
+
+`ADDRESS` is the long one that starts with `frith1`. Without `-w` the miner pays the wallet that
+`frith-wallet` keeps on this computer. An exchange's address is refused, since an exchange can't tell
+whose mining rewards it gets.
 
 ```
-Frith miner 0.1.2
+Frith miner 0.1.3
 RandomX  1 processor thread
 Argon2id 1 processor thread
 Found block 5 with Argon2id
@@ -52,7 +56,7 @@ computer can run. Graphics card mining has been tested on one NVIDIA card, not o
 
 ## Your rewards
 
-They go straight into the wallet you chose. A mined reward can be spent after 100 blocks. After a
+They go straight to the address you gave. A mined reward can be spent after 100 blocks. After a
 while you have many small amounts, and one payment can spend two. The wallet joins them when you
 make a larger payment.
 
@@ -63,7 +67,7 @@ make a larger payment.
     -t 4               use 4 processor threads (0 for none)
     --no-gpu           don't use graphics cards
     --card NAME        use only this card (--list-cards shows them)
-    -a 0               only RandomX (1 Argon2id, 2 Autolykos)
+    -a 0               only RandomX (1 Argon2id, 2 Autolykos, 02 RandomX and Autolykos)
     --intensity 50     mine half of the time
     --max-temp 85      slow down above 85 °C (Linux)
 
@@ -75,7 +79,7 @@ there, one per line. Set `FRITH_TOR` to `bridges` to use nothing else.
 
 ## Other options
 
-    -d DIR             pay the wallet in DIR
+    -d DIR             keep the miner's own files in DIR, such as for a second miner
     --node-dir DIR     use the node started with --datadir DIR
     --max-fee 3        highest pool fee to accept, in percent
     --accept-terms     accept changed pool terms

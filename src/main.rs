@@ -1,5 +1,6 @@
 //! The miner: every lane this computer can mine, for a pool or through the owner's own node.
 #![forbid(unsafe_code)]
+use frith_core::wallet::{Address, Short};
 use frith_node::{
     cli,
     console::{self, Tone, lane_name},
@@ -17,16 +18,15 @@ use std::{
 
 const HELP: &str = "frith-miner: mines Frith (not independently audited)
 
-Usage: frith-miner -o POOL [options]
-       frith-miner --node [options]
+Usage: frith-miner -o POOL -w ADDRESS [options]
+       frith-miner --node -w ADDRESS [options]
 
+  -w, --wallet ADDRESS   the address to pay, from your wallet; it starts with frith1. Without
+                         it, the wallet of frith-wallet on this computer is paid
   -o, --pool POOL        mine for a shared or solo pool: ID@HOST:PORT, or its ID alone once
                          used; frith-sdk pools lists public ones
   -n, --node             mine without a pool, through frith-node running on this computer
       --node-dir DIR     the same, when that node was started with --datadir DIR
-  -d, --datadir DIR      the wallet to pay; without it, the wallet program's own:
-                         %APPDATA%\\Frith (Windows) or ~/.frith (Linux), with -test added on
-                         a test network
 
 It uses the whole computer: every processor thread, shared between RandomX and Argon2id, and
 every graphics card for Autolykos. To use less:
@@ -38,6 +38,7 @@ every graphics card for Autolykos. To use less:
       --list-cards       list the graphics cards and stop
       --intensity P      mine this share of the time, 10 to 100
       --max-temp C       slow down while the processor is hotter (Linux)
+  -d, --datadir DIR      keep the miner's own files in DIR, such as for a second miner
 
 For pools:
       --max-fee PERCENT  the highest fee accepted, 3 by default
@@ -53,6 +54,8 @@ enum From {
 }
 #[derive(Debug)]
 struct Options {
+    /// The address to pay, if given.
+    wallet: Option<Address>,
     dir: PathBuf,
     from: From,
     /// Whether each lane may be mined.
@@ -70,6 +73,7 @@ struct Options {
 fn options(args: &[String], cores: u16) -> Result<Options, String> {
     let (mut from, mut dir) = (None, None);
     let mut o = Options {
+        wallet: None,
         dir: PathBuf::new(),
         from: From::Pool(String::new()),
         lanes: [true; 3],
@@ -97,6 +101,7 @@ fn options(args: &[String], cores: u16) -> Result<Options, String> {
             continue;
         }
         match a.as_str() {
+            "-w" | "--wallet" => o.wallet = Some(payee(&value("an address")?)?),
             "-d" | "--datadir" => dir = Some(value("a directory")?.into()),
             "-a" | "--lane" => {
                 o.lanes = [false; 3];
@@ -134,13 +139,33 @@ fn options(args: &[String], cores: u16) -> Result<Options, String> {
         }
     }
     o.from = from.ok_or("name a pool with -o, or mine through your own node with --node")?;
-    o.dir = dir.unwrap_or_else(cli::data_dir);
+    o.dir = dir.unwrap_or_else(cli::miner_dir);
     if !o.lanes[2] && !o.cards.is_empty() {
         return Err("--card is for lane 2, which is off".into());
     }
     Ok(o)
 }
 
+/// The address in `text`, if mining rewards sent there can be used.
+fn payee(text: &str) -> Result<Address, String> {
+    let exchange = "that is an exchange's address, and an exchange cannot tell whose mining \
+                    rewards it gets; use an address of your own wallet";
+    match text.parse::<Address>() {
+        Ok(a) if a.exchange || a.reference.is_some() => Err(exchange.into()),
+        Ok(a) => Ok(a),
+        Err(_) => Err(match text.parse::<Short>() {
+            Ok(_) => "that is a short address; use the long one, which starts with frith1",
+            Err(_) => "that is not a complete address; copy it again from your wallet",
+        }
+        .into()),
+    }
+}
+/// The address of the wallet that `frith-wallet` keeps on this computer.
+fn own_wallet() -> Result<Address, String> {
+    let file = cli::data_dir().join("address.txt");
+    let text = std::fs::read_to_string(file);
+    payee(&text.map_err(|_| "give the address to pay with -w; frith-wallet shows yours")?)
+}
 /// How many of `threads` mine each processor lane: half each when both are on.
 fn share(threads: u16, lanes: [bool; 3]) -> [u16; 2] {
     match lanes {
@@ -227,12 +252,11 @@ fn keys(samples: Samples) {
 }
 
 async fn mine(o: Options) -> Result<(), String> {
-    if !o.dir.join("address.txt").exists() {
-        return Err(format!(
-            "no wallet in {}; make one with frith-wallet, or name its folder with -d",
-            o.dir.display()
-        ));
-    }
+    let wallet = match o.wallet.clone() {
+        Some(a) => a,
+        None => own_wallet()?,
+    };
+    cli::bring_network(&o.dir).map_err(|e| format!("{}: {e}", o.dir.display()))?;
     if let Some(p) = o.intensity {
         mining::set_intensity(p);
     }
@@ -251,7 +275,11 @@ async fn mine(o: Options) -> Result<(), String> {
         }
         From::Node(dir) => console::row("Node", &dir.display().to_string()),
     }
-    console::row("Wallet", &o.dir.display().to_string());
+    let text = wallet.to_string();
+    console::row(
+        "Wallet",
+        &format!("{}...{}", &text[..16], &text[text.len() - 6..]),
+    );
     let mut rigs = vec![];
     for (lane, threads) in (0u8..).zip(share(o.threads, o.lanes)) {
         if threads > 0 {
@@ -292,7 +320,8 @@ async fn mine(o: Options) -> Result<(), String> {
     });
     std::thread::spawn(move || keys(samples));
     let setup = Setup {
-        wallet: o.dir,
+        owner: wallet.owner,
+        dir: o.dir,
         rigs,
         local: o.local,
     };
@@ -341,6 +370,7 @@ async fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use frith_core::wallet::Secrets;
 
     fn given(args: &str) -> Result<Options, String> {
         let args: Vec<String> = args.split_whitespace().map(String::from).collect();
@@ -364,6 +394,28 @@ mod tests {
         let o = given("-n -t 0 --card RTX").unwrap();
         assert_eq!(share(o.threads, o.lanes), [0, 0]);
         assert_eq!(o.cards, ["RTX"]);
+    }
+    #[test]
+    fn a_typed_address_is_paid_if_its_wallet_can_use_the_reward() {
+        let own = Secrets::generate().address().unwrap();
+        let o = given(&format!("-o POOL -w {own}")).unwrap();
+        assert_eq!(o.wallet, Some(own.clone()));
+        assert_eq!(o.dir, cli::miner_dir());
+        assert!(given("-o POOL").unwrap().wallet.is_none());
+
+        let mut exchange = own.clone();
+        exchange.exchange = true;
+        let mut deposit = own.clone();
+        deposit.reference = Some([7; 8]);
+        for (text, why) in [
+            (exchange.to_string(), "exchange"),
+            (deposit.to_string(), "exchange"),
+            (own.short().to_string(), "long one"),
+            (own.to_string().replacen("frith1", "frith2", 1), "complete"),
+            (own.to_string()[..900].to_string(), "complete"),
+        ] {
+            assert!(payee(&text).unwrap_err().contains(why), "{text}");
+        }
     }
     #[test]
     fn a_miner_needs_one_source_of_work() {
