@@ -43,6 +43,27 @@ internet address.
 Anyone can give a pool any name, so go by its ID and take it from a source you trust. Nobody else can
 answer under a pool's ID.
 
+## Frith Pool
+
+A pool run by the maker of Frith. Its fee is 0% for shared and solo mining. You don't have to use it:
+anyone can run a pool, and every pool follows the same rules.
+
+Its site shows the pool's speed, blocks and payouts, and your own once you enter your address. It can
+also make a ready mining file for you. Open it in
+[Tor Browser](https://www.torproject.org/download/); other browsers can't reach it:
+
+    http://frip6qcrcuhfnajjywwababwy7puacccdcrmzbzvqjjpw5ezukzofzqd.onion
+
+Shared pool:
+
+    5929aad9b0e041e4c07d3c1d0463c310ab0e168263afdeb8eea0812e2b9266b2e58b1d67d351130666deb422b7fa616e@fripd7xunaw7t4td2icisnqnnksdr426yml7i444ytk7jkfuhph3jgid.onion:18555
+
+Solo pool:
+
+    3f42569adac4604706597100cf21250a08c627ce6205cc4506081562c432db17f7007ee1c916d0d2f4b8d674cb37c8ac@frisq3vdrxnb5ftk6a5l43rscxbndjozif4grpobttc2i4srj3d4xpyd.onion:18555
+
+Put one of them after `-o`, on the same line.
+
 ## What you mine with
 
 | | Runs on | Memory |
