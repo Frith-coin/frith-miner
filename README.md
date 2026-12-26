@@ -17,7 +17,7 @@ Make a wallet with `frith-wallet` first and copy its address. Then choose one:
 whose mining rewards it gets.
 
 ```
-Frith miner 0.1.3
+Frith miner 0.1.4
 RandomX  1 processor thread
 Argon2id 1 processor thread
 Found block 5 with Argon2id
@@ -91,6 +91,15 @@ make a larger payment.
     -a 0               only RandomX (1 Argon2id, 2 Autolykos, 02 RandomX and Autolykos)
     --intensity 50     mine half of the time
     --max-temp 85      slow down above 85 °C (Linux)
+
+## Faster RandomX on Windows
+
+RandomX runs faster when Windows keeps its memory in large pages, which your account has to be allowed
+to use. Open PowerShell as administrator in the miner's folder, run this once, then sign out and in:
+
+    .\frith-miner --large-pages
+
+Without it the miner does the same work, only slower. Linux needs nothing.
 
 ## Connection
 

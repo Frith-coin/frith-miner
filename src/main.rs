@@ -40,6 +40,10 @@ every graphics card for Autolykos. To use less:
       --max-temp C       slow down while the processor is hotter (Linux)
   -d, --datadir DIR      keep the miner's own files in DIR, such as for a second miner
 
+To mine RandomX faster on Windows, run this once as administrator, then sign out and in:
+
+      --large-pages      let your account keep the miner's memory in large pages
+
 For pools:
       --max-fee PERCENT  the highest fee accepted, 3 by default
       --accept-terms     accept a pool's new payout scheme or fee recipient
@@ -251,6 +255,24 @@ fn keys(samples: Samples) {
     }
 }
 
+/// Asks Windows to let this account use large pages.
+#[cfg(windows)]
+fn large_pages() -> ExitCode {
+    match mining::large_pages::allow() {
+        Ok(()) => println!("Large pages are allowed for this account. Sign out and in once."),
+        Err(e) => {
+            eprintln!("error: {e}; run this as administrator");
+            return ExitCode::FAILURE;
+        }
+    }
+    ExitCode::SUCCESS
+}
+#[cfg(not(windows))]
+fn large_pages() -> ExitCode {
+    println!("Nothing to do: this system gives large pages without a special right.");
+    ExitCode::SUCCESS
+}
+
 async fn mine(o: Options) -> Result<(), String> {
     let wallet = match o.wallet.clone() {
         Some(a) => a,
@@ -291,6 +313,11 @@ async fn mine(o: Options) -> Result<(), String> {
             console::row(lane_name(lane), &threads);
             rigs.push((lane, None));
         }
+    }
+    #[cfg(windows)]
+    if o.threads > 0 && o.lanes[0] && !mining::large_pages::allowed() {
+        let tip = "RandomX is faster with large pages; see --large-pages in --help";
+        console::say(&console::paint(Tone::Ochre, tip));
     }
     rigs.extend(cards(&o)?.into_iter().map(|c| (mining::CARD_LANE, Some(c))));
     if rigs.is_empty() {
@@ -341,6 +368,9 @@ async fn main() -> ExitCode {
             true => ExitCode::FAILURE,
             false => ExitCode::SUCCESS,
         };
+    }
+    if args.iter().any(|a| a == "--large-pages") {
+        return large_pages();
     }
     if args.iter().any(|a| a == "--list-cards") {
         let cards = frith_gpu::cards();
