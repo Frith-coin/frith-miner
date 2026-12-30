@@ -90,6 +90,7 @@ fn options(args: &[String], cores: u16) -> Result<Options, String> {
         local: false,
     };
     let mut it = args.iter();
+    let mut no_gpu = false;
     while let Some(a) = it.next() {
         let mut value = |what: &str| it.next().cloned().ok_or(format!("{a} needs {what}"));
         let source = match a.as_str() {
@@ -119,7 +120,7 @@ fn options(args: &[String], cores: u16) -> Result<Options, String> {
                 let n = value("a number")?.parse().ok().filter(|n| *n <= 1024);
                 o.threads = n.ok_or("--threads takes 0 to 1024")?;
             }
-            "--no-gpu" => o.lanes[2] = false,
+            "--no-gpu" => no_gpu = true,
             "--card" => o.cards.push(value("part of a card's name")?),
             "--max-fee" => {
                 let p: f64 = value("a percentage")?
@@ -144,6 +145,8 @@ fn options(args: &[String], cores: u16) -> Result<Options, String> {
     }
     o.from = from.ok_or("name a pool with -o, or mine through your own node with --node")?;
     o.dir = dir.unwrap_or_else(cli::miner_dir);
+    // Wherever it stands: --lane sets all of them.
+    o.lanes[2] &= !no_gpu;
     if !o.lanes[2] && !o.cards.is_empty() {
         return Err("--card is for lane 2, which is off".into());
     }
@@ -418,6 +421,9 @@ mod tests {
         let o = given("--node -t 4 --no-gpu").unwrap();
         assert_eq!((o.lanes, o.threads), ([true, true, false], 4));
         assert_eq!(o.from, From::Node(cli::node_dir()));
+        for either in ["-n --no-gpu -a 02", "-n -a 02 --no-gpu"] {
+            assert_eq!(given(either).unwrap().lanes, [true, false, false]);
+        }
         let o = given("--node-dir n -a 1").unwrap();
         assert_eq!(share(o.threads, o.lanes), [0, 16]);
         assert_eq!(o.from, From::Node("n".into()));
