@@ -17,7 +17,7 @@ Make a wallet with `frith-wallet` first and copy its address. Then choose one:
 whose mining rewards it gets.
 
 ```
-Frith miner 0.1.5
+Frith miner 0.1.6
 RandomX  1 processor thread
 Argon2id 1 processor thread
 Found block 5 with Argon2id
